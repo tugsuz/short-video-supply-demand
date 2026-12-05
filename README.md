@@ -117,6 +117,8 @@ pytest
 python make_synthetic.py && python run_all.py data_synthetic     # a small made-up file, to try the code
 ```
 
+The run on the made-up file writes over `results/` and `figures/`. `git checkout results figures` brings the real ones back.
+
 For the real data, download `KuaiRec.zip` from https://zenodo.org/records/18164998 and copy the files of its `data` folder into `data/`. Then:
 
 ```
