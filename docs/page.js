@@ -165,3 +165,33 @@ const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       el("text", { x: x(i), y: H1 + GAP + H2 + 20, "text-anchor": "middle" }, svg).textContent = fmt(d);
   });
 })();
+
+// 6. Random exposure against the feed: two pairs of bars, then the feed's shows by ten groups of videos.
+(function randomExposure() {
+  const pairs = document.getElementById("pairs");
+  D.random.pairs.forEach(p => {
+    const row = pairs.appendChild(document.createElement("div"));
+    row.className = "pair";
+    row.innerHTML = `<span class="pname">${p.name}</span>` +
+      [["shown at random", p.random, "#B4B9CE"], ["chosen by the feed", p.feed, "#4B4FD9"]].map(([label, v, color]) =>
+        `<div class="pbar"><span>${label}</span><div class="ptrack"><i style="width:${(100 * v / 0.55).toFixed(1)}%;background:${color}"></i><b>${pct(v)}</b></div></div>`).join("");
+  });
+  const W = 1000, H = 260, L = 44, B = 46;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H + B}`, role: "img",
+    "aria-label": "Share of the feed's shows going to each of ten groups of videos, from the least to the most watched when shown at random" }, document.getElementById("deciles"));
+  const top = 0.35, y = v => 14 + (H - 14) * (1 - v / top), bw = (W - L) / 10;
+  [0, 0.1, 0.2, 0.3].forEach(v => {
+    el("line", { x1: L, x2: W, y1: y(v), y2: y(v), stroke: v === 0.1 ? "#1B1E3C" : "#D3D6E6", "stroke-dasharray": v === 0.1 ? "3 4" : "" }, svg);
+    el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = pct(v);
+  });
+  el("text", { x: L + 6, y: y(0.1) - 7 }, svg).textContent = "an equal split would be 10%";
+  D.random.deciles.forEach((v, i) => {
+    el("rect", { x: L + i * bw + bw * 0.14, y: y(v), width: bw * 0.72, height: y(0) - y(v), fill: "#4B4FD9", rx: 4 }, svg);
+    const t = el("text", { x: L + i * bw + bw / 2, y: y(v) - 7, "text-anchor": "middle", class: "lab" }, svg);
+    t.textContent = pct(v);
+    t.style.fill = "#1B1E3C";
+    el("text", { x: L + i * bw + bw / 2, y: H + 20, "text-anchor": "middle" }, svg).textContent = i + 1;
+  });
+  el("text", { x: L, y: H + 40 }, svg).textContent = "ten groups of videos by long view rate when shown at random, 1 = lowest";
+  el("text", { x: L, y: 8 }, svg).textContent = "share of the feed's shows";
+})();

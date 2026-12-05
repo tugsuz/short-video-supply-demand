@@ -137,7 +137,7 @@ def root_cause(D, summary, path):
 
 
 if __name__ == "__main__":
-    S, D, _ = load()
+    S, D, _, _ = load()
     FIGURES.mkdir(exist_ok=True)
     tiles(D["groups"], FIGURES / "tiles.gif")
     root_cause(D, S, FIGURES / "root_cause.gif")

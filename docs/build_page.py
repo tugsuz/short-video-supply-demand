@@ -59,7 +59,8 @@ def load():
     uploads = pd.read_csv(RES / "uploads_per_day.csv")
     age = pd.read_csv(RES / "root_cause_by_age.csv")
     young_old = pd.read_csv(RES / "watch_hours_by_age.csv")
-    lorenz = pd.read_csv(RES / "creator_lorenz.csv")
+    X = json.loads((RES / "random_exposure.json").read_text())
+    quality = pd.read_csv(RES / "feed_by_quality.csv")
     data = {
         "groups": groups,
         "rows": rows,
@@ -71,6 +72,11 @@ def load():
         "old": [round(float(x) / 1e6, 3) for x in young_old["7_days_or_more"]],
         "uploads": {d: int(u) for d, u in zip(uploads.day, uploads.uploads)},
         "drop": [S["root_cause"]["drop_start"][:10], S["root_cause"]["drop_end"][:10]],
+        "random": {
+            "pairs": [{"name": "long view", "random": X["rates"]["long_view_rate"]["random"], "feed": X["rates"]["long_view_rate"]["feed"]},
+                      {"name": "click", "random": X["rates"]["click_rate"]["random"], "feed": X["rates"]["click_rate"]["feed"]}],
+            "deciles": [float(v) for v in quality.feed_share],
+        },
         "shares": {
             "top1": S["creators_top_1_percent_share"],
             "next9": S["creators_top_10_percent_share"] - S["creators_top_1_percent_share"],
@@ -78,14 +84,14 @@ def load():
             "bottom50": S["creators_bottom_half_share"],
         },
     }
-    return S, data, age
+    return S, data, age, X
 
 
 def pct(x, d=0):
     return f"{100 * x:.{d}f}%"
 
 
-def page(S, D, age):
+def page(S, D, age, X):
     R = S["root_cause"]
     cr = S["category_rank_correlation"]
     a = age.pivot(index="age_group", columns="period", values="watch_hours_per_day") / 1e6
@@ -171,16 +177,25 @@ def page(S, D, age):
   <p class="note">A limit that matters: the file is a sample of videos, and the number of new videos per day in it also reflects how the sample was drawn. So this explains the fall in this file. On the app's own tables the same four steps would end with the next question, why uploads fell.</p>
 </section>
 
+<section>
+  <h2>Shown at random, a video gets a long view {100 * X["rates"]["long_view_rate"]["random"]:.0f}% of the time. Chosen by the feed, {100 * X["rates"]["long_view_rate"]["feed"]:.0f}%.</h2>
+  <p>Everything above describes what the feed did. It cannot say whether the feed was right, because a video's numbers depend on who it was shown to. A second public file from the same app fixes that. For 17 days in 2022 the app filled some feed slots with a video drawn at random from a pool of {X["pool_videos"]:,} videos: {X["random_shows"]:,} random shows, next to the {X["feed_shows"]:,} shows the feed chose from the same pool for the same users.</p>
+  <div id="pairs" class="pairs"></div>
+  <p>Does the feed send its shows to the videos a random viewer watches? Yes. The videos are in ten groups by their long view rate when shown at random. The top group gets {pct(X["feed_share_top_quality_decile"])} of the feed's shows and the bottom group {pct(X["feed_share_bottom_quality_decile"])}.</p>
+  <div id="deciles" class="deciles"></div>
+  <p>Two cautions come with it. The feed follows its own past more than it follows what viewers watch: the rank correlation of a video's shows with its shows two weeks earlier is {X["rank_correlation_feed_shows_with_feed_shows_before"]:.2f}, against {X["rank_correlation_feed_shows_with_random_long_view"]:.2f} with its random long view rate, and {pct(X["videos_never_shown_by_feed"])} of the pool was never shown at all. And the feed's own log cannot rate a video. For videos with at least 50 feed shows the log says {pct(X["feed_rate_as_logged"])} long views, and random exposure says {pct(X["random_rate_same_videos"])}, in a different order of videos. To compare videos, creators or categories, a team needs a small slice of random exposure, or an experiment.</p>
+</section>
+
 <section class="end">
   <h2>How it is built, and what it cannot say</h2>
   <ul>
-    <li>Six SQL files with window functions, run in DuckDB, build every table. Seven tests check them on small hand-made tables.</li>
+    <li>Seven SQL files with window functions, run in DuckDB, build every table. Eight tests check them on small hand-made tables.</li>
     <li>The videos are a sample chosen because a panel of users watched them. Shares of supply describe the sample. The daily counts for each video cover all users.</li>
-    <li>Nothing here is an experiment. A gap between distribution and watch time is a reason to test, not an effect size.</li>
-    <li>One app, two months, 2020. The category names are the app's own, translated by me.</li>
+    <li>Only the last section rests on random exposure. Before it, a gap between distribution and watch time is a reason to test, not an effect size.</li>
+    <li>One app, two months in 2020 and 17 days in 2022. The category names are the app's own, translated by me.</li>
   </ul>
   <p><a class="btn" href="{REPO}">Read the SQL on GitHub</a></p>
-  <p class="note">Data: KuaiRec (Gao et al., CIKM 2022), CC BY-SA 4.0.</p>
+  <p class="note">Data: KuaiRec and KuaiRand-Pure (Gao et al., CIKM 2022), CC BY-SA 4.0.</p>
 </section>
 </main>
 
@@ -192,6 +207,6 @@ def page(S, D, age):
 
 
 if __name__ == "__main__":
-    S, D, age = load()
-    (ROOT / "docs" / "index.html").write_text(page(S, D, age))
+    S, D, age, X = load()
+    (ROOT / "docs" / "index.html").write_text(page(S, D, age, X))
     print("wrote docs/index.html")

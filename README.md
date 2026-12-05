@@ -7,12 +7,15 @@ A short-video app decides every day which videos to show. This project uses publ
 3. How concentrated is exposure across creators?
 4. What happens to a new video in its first days, and does later distribution follow early response?
 5. Watch time fell by a quarter in one week. Why?
+6. Does the feed send its shows to the videos a random viewer would watch, and can the feed's own log be trusted to rate a video?
 
 **Project page: <https://tugsuz.github.io/short-video-supply-demand/>**
 
 ![Of every 100 videos uploaded and of every 100 shows on the feed, by category](figures/tiles.gif)
 
 The data is KuaiRec (Gao et al., 2022): 10,699 videos from 8,340 creators, with the app's own daily counts for each video over 63 days (2020-07-05 to 2020-09-05). The counts cover all users of the app, 32.3 billion shows and 172 million hours watched.
+
+Question 6 uses a second public file from the same app, KuaiRand-Pure (Gao et al., 2022), in which some feed slots were filled with a video drawn at random.
 
 Everything is built with SQL in DuckDB (`sql/`). The numbers below come from `results/`, written by `python run_all.py data`.
 
@@ -25,6 +28,7 @@ Everything is built with SQL in DuckDB (`sql/`). The numbers below come from `re
 | Two categories are a large part of supply and hold attention least. | Fashion and Looks are 17% of videos and 7% of shows, with watch time about 32% below videos of the same length. | More supply here does not add watch time. Looks does bring follows (6.4 per 1,000 shows), so judge it on that. |
 | Exposure is very concentrated. | The top 1% of creators get 28% of shows and the top 10% get 85%. The bottom half get 0.1%. | Any creator growth metric that is an average is a metric about a few hundred creators. Track the median and the share that reach a threshold. |
 | A new video is decided early. | 43% of a video's first two weeks of shows arrive on the day of upload and the day after. | Tests on new-video distribution need results by day two. Weekly reads are too late. |
+| The feed finds the videos people watch, and its own log overstates them. | Shown at random, a video gets a long view on 9% of shows. Chosen by the feed, the same videos get 35%. The tenth of videos that random viewers watch most gets 33% of the feed's shows. | Do not rate content by rates read from the feed's log. Keep a small share of random exposure to measure it. |
 | The fall in watch time was a supply gap. | Watch hours fell 27%. All of it came from videos under a week old, because far fewer new videos entered. | Before reading a fall in watch time as a demand problem, split it by the age of the content. |
 
 ## 1. Supply against distribution, by category
@@ -98,6 +102,33 @@ This is a comparison, not an experiment. Videos with more early likes may differ
 
 ![Watch hours per day for videos under and over seven days old, drawn day by day, with new videos per day below](figures/root_cause.gif)
 
+## 5. Random exposure against the feed
+
+Sections 1 to 4 describe what the feed did. They cannot say whether it was right, because a video's numbers depend on who the feed chose to show it to. KuaiRand-Pure removes that problem for a pool of 7,537 videos. For 17 days in 2022 the app filled some feed slots with a video drawn at random from the pool: 1,178,025 random shows, about 161 per video. The same file has the 223,513 shows that the feed itself chose from the same pool, for the same users, on the same screen.
+
+**What targeting is worth.** Shown at random, a video is clicked on 18% of shows and gets a long view on 8.5%. Chosen by the feed, the same pool is clicked on 50% of shows and gets a long view on 35.2%.
+
+**Does the feed send its shows to the videos a random viewer watches?** Yes. Videos are put in ten groups by their long view rate under random exposure. The top group gets 33% of the feed's shows and the bottom group 2%. The rank correlation between a video's feed shows and its random long view rate is 0.38.
+
+**But it follows its own past more.** The rank correlation between a video's feed shows in these 17 days and its feed shows in the two weeks before is 0.70. 23% of the pool was never shown by the feed in the 17 days. The top 1% of videos got 20% of the feed's shows and the top 10% got 67%.
+
+**Can the feed's log rate a video?** No. For the 1,117 videos with at least 50 feed shows, the long view rate in the feed's log is 36%. Under random exposure the same videos have 14%. Counting each video once and not once per show barely changes the logged rate (35%), so the gap does not come from which videos are shown. It comes from who they are shown to. The order of videos differs too: the rank correlation between the logged rate and the random rate is 0.37. The random rate itself is steady enough to judge this (two random halves of each video's shows agree with a rank correlation of 0.71).
+
+| Video length | Videos in the pool | Share of the pool | Share of feed shows | Long view rate when shown at random |
+|---|---:|---:|---:|---:|
+| up to 15 s | 774 | 10.3% | 13.4% | 11.2% |
+| 15 to 30 s | 959 | 12.7% | 14.8% | 8.0% |
+| 30 to 60 s | 1,068 | 14.2% | 15.3% | 9.2% |
+| 60 to 120 s | 2,095 | 27.8% | 21.7% | 9.4% |
+| over 120 s | 2,403 | 31.9% | 33.3% | 7.7% |
+| length not known | 238 | 3.2% | 1.6% | 2.1% |
+
+Videos of 60 to 120 seconds are 28% of the pool and get 22% of the feed's shows, with a random long view rate above the average. Among videos of known length, that is the one group the feed serves less than its share.
+
+![Click and long view rates when shown at random and when chosen by the feed, and the feed's shows by ten groups of videos](figures/random_exposure.png)
+
+**What a team should do with this.** A rate from the feed's log describes the video and the audience the feed picked for it, together. To compare videos, creators or categories, use random exposure, or an experiment. A small random slice is cheap next to the cost of ranking content by a number that is more than twice too high and in a different order.
+
 ## How it is built
 
 | File | What it does |
@@ -108,12 +139,13 @@ This is a comparison, not an experiment. Videos with more early likes may differ
 | `sql/creators.sql` | Creators and videos ranked by shows, with running shares (window functions) |
 | `sql/cold_start.sql` | The first 14 days of new videos, and later shows by early response |
 | `sql/root_cause.sql` | The largest fall in watch hours, split by the metric tree and by video age |
+| `sql/random_exposure.sql`, `random_exposure.py` | Random exposure against the feed on KuaiRand-Pure |
 | `svsd/build.py` | Loads the files into DuckDB and runs the SQL in order |
 | `run_all.py` | Writes `results/` and `figures/` |
 | `moving_figures.py` | Draws the two moving figures from `results/` |
 | `docs/` | The project page; `docs/build_page.py` rebuilds it from `results/` |
 | `categories_en.csv` | English names for the app's Chinese category names (my translation) |
-| `tests/` | 7 tests on small hand-made tables with known answers |
+| `tests/` | 8 tests on small hand-made tables with known answers |
 
 ## Run it
 
@@ -131,20 +163,29 @@ For the real data, download `KuaiRec.zip` from https://zenodo.org/records/181649
 python run_all.py data
 ```
 
+For section 5, download `KuaiRand-Pure.tar.gz` from https://zenodo.org/records/10439422 and copy the files of its `data` folder into `data_kuairand/`. Then:
+
+```
+python random_exposure.py data_kuairand
+```
+
 ## Limits
 
 - **A sample of videos, counts for the whole app.** The 10,699 videos were chosen because a panel of about 7,000 users watched them. Shares of supply by category describe this sample, not the whole app. The daily counts for each video do cover all users.
 - **One app, two months, 2020.** Nothing here is a claim about another app or about today.
-- **No experiment.** Every comparison is observational. A gap between distribution and watch time is a reason to test, not an effect size.
+- **No experiment in sections 1 to 4.** Every comparison there is observational. A gap between distribution and watch time is a reason to test, not an effect size.
 - **Shows and plays are almost the same number.** Videos start playing when they are shown, so there is no click step. Demand is read from watch time, likes, follows and shares.
 - **Categories are the app's own labels**, translated by me. 43 videos have none.
+- **Section 5 is another sample and another year.** The KuaiRand pool is 7,537 videos uploaded on three days in April 2022, so it says nothing about how age changes a video's exposure. Each video's random rate rests on about 160 shows.
 - **Creators.** Most creators have one video in the file, so nothing is said about how a creator's output changes over time.
 
 ## Reference
 
 Gao, C., Li, S., Lei, W., Chen, J., Li, B., Jiang, P., He, X., Mao, J., and Chua, T.-S. (2022). KuaiRec: A Fully-observed Dataset and Insights for Evaluating Recommender Systems. CIKM 2022. https://kuairec.com
 
-The data is licensed CC BY-SA 4.0 and is not in this repository.
+Gao, C., Li, S., Zhang, Y., Chen, J., Li, B., Lei, W., Jiang, P., and He, X. (2022). KuaiRand: An Unbiased Sequential Recommendation Dataset with Randomly Exposed Videos. CIKM 2022. https://kuairand.com
+
+Both data sets are licensed CC BY-SA 4.0 and are not in this repository.
 
 ## License
 

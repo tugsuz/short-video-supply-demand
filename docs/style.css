@@ -74,6 +74,19 @@ tbody th { font-weight: 500; }
 .scrub input { width: 100%; margin: 14px 0 0; accent-color: var(--ink); }
 .readout { font: 750 clamp(22px, 3vw, 30px)/1.2 var(--display); margin: 10px 0 0; }
 
+/* random exposure */
+.pairs { margin: 24px 0 28px; max-width: 760px; display: grid; gap: 18px; }
+.pair .pname { display: block; font-weight: 700; margin-bottom: 6px; }
+.pbar { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 15px; }
+.ptrack { display: flex; align-items: center; gap: 10px; }
+.pbar i { display: block; height: 22px; border-radius: 4px; min-width: 2px; flex: none; max-width: calc(100% - 52px); }
+.pbar b { font: 750 18px/1 var(--display); }
+.pbar span { color: var(--soft); }
+.deciles { margin: 22px 0; }
+.deciles svg { display: block; width: 100%; height: auto; overflow: visible; }
+.deciles text { font: 400 13px var(--body); fill: var(--soft); }
+.deciles .lab { font-weight: 700; }
+
 /* root cause */
 .steps { padding-left: 22px; }
 .steps li { margin-bottom: 8px; }
@@ -93,6 +106,7 @@ tbody th { font-weight: 500; }
   .switch { display: flex; border-radius: 26px; }
   .switch button { flex: 1 1 100%; }
   .dumb .plot { min-width: 150px; }
+  .pbar { grid-template-columns: 1fr; gap: 2px; }
   section { padding-top: 56px; }
   .conc .labels { font-size: 13px; }
   .conc .labels b { font-size: 20px; }

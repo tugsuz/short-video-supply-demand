@@ -1,0 +1,34 @@
+{
+  "pool_videos": 7537,
+  "random_shows": 1178025,
+  "feed_shows": 223513,
+  "median_random_shows_per_video": 161.0,
+  "rates": {
+    "click_rate": {
+      "random": 0.17728571125400563,
+      "feed": 0.4981007816100182
+    },
+    "long_view_rate": {
+      "random": 0.08534793404214681,
+      "feed": 0.35162160590211755
+    },
+    "like_rate": {
+      "random": 0.004814838394770909,
+      "feed": 0.02003015484557945
+    }
+  },
+  "videos_never_shown_by_feed": 0.2266153642032639,
+  "feed_top_1_percent_share": 0.2045178984479511,
+  "feed_top_10_percent_share": 0.6733538841488785,
+  "feed_share_top_quality_decile": 0.32602869657421785,
+  "feed_share_bottom_quality_decile": 0.02266555113618569,
+  "rank_correlation_feed_shows_with_random_long_view": 0.3755913504861873,
+  "rank_correlation_feed_shows_with_feed_shows_before": 0.6977938319595713,
+  "split_half_rank_correlation_of_random_long_view": 0.7060909519587334,
+  "videos_with_50_feed_shows": 1117,
+  "feed_rate_as_logged": 0.36106509424126226,
+  "feed_rate_each_video_counted_once": 0.34901681968013426,
+  "random_rate_same_videos": 0.1380311150539877,
+  "median_ratio_logged_over_random": 2.5594297823155463,
+  "rank_correlation_logged_with_random": 0.3719874538399182
+}

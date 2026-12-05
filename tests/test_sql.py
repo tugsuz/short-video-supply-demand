@@ -80,3 +80,32 @@ def test_root_cause_finds_the_planted_fall():
 def test_gini_is_zero_for_equal_shares_and_high_for_one_winner():
     assert np.isclose(gini([5, 5, 5, 5]), 0)
     assert gini([0, 0, 0, 100]) == 0.75
+
+
+def test_random_exposure_tables():
+    import duckdb
+    from random_exposure import build_tables, top_share
+    rows_random, rows_feed = [], []
+    # video 1 is watched by everyone it is shown to at random, video 2 by no one
+    for user in range(100):
+        rows_random.append({"user_id": user, "video_id": 1, "is_click": 1, "long_view": 1, "is_like": 0, "tab": 1})
+        rows_random.append({"user_id": user, "video_id": 2, "is_click": 0, "long_view": 0, "is_like": 0, "tab": 1})
+    # the feed shows video 1 three times as often; one row on another tab must be ignored
+    for user in range(60):
+        rows_feed.append({"user_id": user, "video_id": 1, "is_click": 1, "long_view": 1, "is_like": 1, "tab": 1})
+    for user in range(20):
+        rows_feed.append({"user_id": user, "video_id": 2, "is_click": 1, "long_view": 1, "is_like": 0, "tab": 1})
+    rows_feed.append({"user_id": 0, "video_id": 2, "is_click": 0, "long_view": 0, "is_like": 0, "tab": 4})
+    con = duckdb.connect()
+    con.register("raw_random", pd.DataFrame(rows_random))
+    con.register("raw_feed", pd.DataFrame(rows_feed))
+    con.register("raw_feed_before", pd.DataFrame({"video_id": [1, 1, 2]}))
+    con.register("raw_videos", pd.DataFrame({"video_id": [1, 2], "video_duration": [10000.0, 90000.0]}))
+    build_tables(con)
+    rates = dict(con.execute("SELECT exposure, long_view_rate FROM exposure_rates").fetchall())
+    assert rates == {"random": 0.5, "feed": 1.0}
+    got = con.execute("SELECT video_id, random_long_view, feed_shows, feed_shows_before FROM pool_videos ORDER BY 1").fetchall()
+    assert got == [(1, 1.0, 60, 2), (2, 0.0, 20, 1)]
+    logged = con.execute("SELECT videos, feed_rate_as_logged, random_rate FROM logged_against_random").fetchone()
+    assert logged == (1, 1.0, 1.0)          # only video 1 has 50 feed shows
+    assert top_share([60, 20, 10, 10], 0.25) == 0.6

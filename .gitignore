@@ -1,4 +1,5 @@
 data/
+data_kuairand/
 data_synthetic/
 __pycache__/
 .pytest_cache/
