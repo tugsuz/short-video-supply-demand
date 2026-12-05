@@ -1,0 +1,6 @@
+data/
+data_synthetic/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store

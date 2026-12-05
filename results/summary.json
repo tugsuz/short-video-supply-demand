@@ -1,0 +1,56 @@
+{
+  "videos": 10699,
+  "creators": 8340,
+  "days": 63,
+  "first_day": "2020-07-05",
+  "last_day": "2020-09-05",
+  "shows": 32266004571,
+  "watch_hours": 171977377.27251637,
+  "plays_per_show": 0.9992684522204148,
+  "seconds_per_play": 19.201999528501762,
+  "categories_in_chart": 26,
+  "category_rank_correlation": {
+    "shows_per_video_with_watch_index": 0.42837606837606834,
+    "shows_per_video_with_likes": 0.032478632478632474,
+    "shows_per_video_with_follows": -0.09333333333333332
+  },
+  "creators_top_1_percent_share": 0.27893139137186546,
+  "creators_top_10_percent_share": 0.853403935414697,
+  "creators_bottom_half_share": 0.0011678087975561802,
+  "creator_gini": 0.8993844283879234,
+  "videos_top_1_percent_share": 0.1684087950537221,
+  "videos_top_10_percent_share": 0.7271541407419085,
+  "median_shows_per_video": 92047.0,
+  "creators_with_one_video": 0.8715827338129496,
+  "daily_top_1_percent_share_median": 0.3999503566406366,
+  "cold_start_videos": 7172,
+  "cold_start_share_first_two_days": 0.43010913773436626,
+  "cold_start_share_first_week": 0.7668320824352488,
+  "follow_likes_ratio_by_group": [
+    1.648870636550308,
+    2.573278315310188,
+    3.271898021774185,
+    2.0786848290085858,
+    1.3076175371138588
+  ],
+  "follow_watch_ratio_by_group": [
+    0.11020552799433027,
+    0.061000118217283364,
+    0.45427488804684807,
+    0.9693875087648454,
+    1.2508627228501545
+  ],
+  "root_cause": {
+    "drop_start": "2020-08-12 00:00:00",
+    "drop_end": "2020-08-16 00:00:00",
+    "worst_day_change": -0.3744700138045274,
+    "watch_hours_per_day_before": 3707330.9935334325,
+    "watch_hours_per_day_drop": 2700874.82593301,
+    "shows_change": -0.20164667681686288,
+    "seconds_per_play_change": -0.07864867570734968,
+    "loss_from_videos_under_7_days": 1022308.6523162781,
+    "loss_from_older_videos": -15852.484715833183,
+    "new_video_days_before": 510.8,
+    "new_video_days_drop": 116.2
+  }
+}
