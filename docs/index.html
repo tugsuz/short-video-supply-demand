@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a short-video feed shows, and what creators upload</title>
+<meta name="description" content="Supply, demand and distribution on a short-video feed, from Kuaishou's public KuaiRec data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="who" href="https://github.com/tugsuz">Mehmet Tugsuz</a>
+  <nav><a href="https://github.com/tugsuz/short-video-supply-demand">Code and SQL</a><a href="https://github.com/tugsuz/short-video-supply-demand#readme">Full write-up</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <h1>What creators upload is not what the feed shows.</h1>
+  <p class="lede">Kuaishou is a short-video app with hundreds of millions of users. Its public KuaiRec data has the app's own daily counts for 10,699 videos from 8,340 creators over 63 days in 2020: 32.3 billion shows and 172 million hours watched. I used it to ask what a content team asks about its feed.</p>
+  <div class="switch" role="group" aria-label="What the hundred tiles stand for">
+    <button id="bVideos" aria-pressed="true">100 videos uploaded</button>
+    <button id="bShows" aria-pressed="false">100 shows on the feed</button>
+  </div>
+  <div id="tiles" class="tiles" aria-hidden="true"></div>
+  <ul id="legend" class="legend"></ul>
+  <p class="note">Each tile is one in a hundred. Press the two buttons to compare. Local news is 10% of the videos and 25% of the shows. Fashion and looks are 17% of the videos and 7% of the shows.</p>
+</section>
+
+<section>
+  <h2>The feed follows watch time. It does not follow likes or follows.</h2>
+  <p>For each category, the hollow dot is its share of videos and the filled dot is its share of shows. The watch time column compares a show with shows of videos of the same length, because a 60 second video collects more seconds than a 6 second one. A value of 1.10 means 10% more watch time than the length predicts.</p>
+  <p>Across 26 categories, shows per video rise with watch time (rank correlation 0.43). They do not rise with likes (0.03) or with follows (-0.09). If follows matter for creator growth, watch time will not carry them.</p>
+  <div class="scroll"><table class="dumb" id="dumb">
+    <thead><tr><th>Category</th><th class="plot"><span class="key"><i class="o"></i>share of videos</span><span class="key"><i class="f"></i>share of shows</span></th><th>Watch time</th><th>Likes per 1,000 shows</th><th>Follows per 1,000 shows</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="note">Categories with at least 300 videos. Relationships holds attention (1.13) and gets the least distribution for its supply. That is a reason to test more distribution there. It is not a measured effect.</p>
+</section>
+
+<section>
+  <h2>One creator in a hundred gets 28 of every 100 shows.</h2>
+  <p>Creators are ranked by the shows their videos got. The bar is all shows, split by which creators got them.</p>
+  <div id="conc" class="conc"></div>
+  <p class="note">The half of creators with the fewest shows get 0.1% of them, too thin to draw. An average over creators is a number about a few hundred of them. A growth metric for creators should be a median, or a share that reaches a threshold.</p>
+</section>
+
+<section>
+  <h2>A new video gets 43% of its first two weeks of shows by the end of day two.</h2>
+  <p>7,172 videos were uploaded early enough to follow for 14 days. Drag the day to see how much of their shows has arrived.</p>
+  <div class="scrub">
+    <div class="track"><div id="fill" class="fill"></div><div id="ticks" class="ticks"></div></div>
+    <input id="day" type="range" min="0" max="14" value="1" aria-label="Days since upload">
+    <p id="scrubText" class="readout"></p>
+  </div>
+  <p>Does the feed then give more to the videos people respond to? Among videos with a similar start, the third with the most early likes per show gets 1.3 to 3.3 times the later shows of the third with the fewest. Early watch time does not work the same way: for small videos, the ones watched longest early get far fewer shows later. The data cannot say why. A test on new-video distribution has to be read by day two, because that is when most of it has happened.</p>
+</section>
+
+<section>
+  <h2>Watch time fell 27% in a week. Fewer new videos were the cause.</h2>
+  <p>The largest fall in daily watch hours starts on 12 August 2020. I split it in four steps.</p>
+  <ol class="steps">
+    <li><b>How big?</b> 3.71 million hours per day in the week before, 2.70 million in the five days of the fall.</li>
+    <li><b>Which part of the metric?</b> Watch hours are shows times seconds per play. Shows fell 20%, seconds per play 8%.</li>
+    <li><b>Old videos or new ones?</b> Videos under a week old lost 1.02 million hours per day. Older videos lost nothing.</li>
+    <li><b>Fewer new videos, or less for each?</b> Fewer. Videos in their first two days went from 511 to 116 per day, and each one got more watch time, not less.</li>
+  </ol>
+  <div id="rc" class="rc"></div>
+  <div class="scroll"><table class="plain">
+    <thead><tr><th>Age of the video</th><th>Videos per day, week before</th><th>Videos per day, fall</th><th>Watch hours per day (millions), week before</th><th>Fall</th></tr></thead>
+    <tbody><tr><th>new (day 0 or 1)</th><td>511</td><td>116</td><td>1.43</td><td>0.78</td></tr><tr><th>2 to 6 days</th><td>1,266</td><td>767</td><td>1.01</td><td>0.64</td></tr><tr><th>7 to 29 days</th><td>2,776</td><td>3,446</td><td>1.18</td><td>1.18</td></tr><tr><th>30 days or more</th><td>1,777</td><td>2,628</td><td>0.08</td><td>0.10</td></tr></tbody>
+  </table></div>
+  <p class="note">A limit that matters: the file is a sample of videos, and the number of new videos per day in it also reflects how the sample was drawn. So this explains the fall in this file. On the app's own tables the same four steps would end with the next question, why uploads fell.</p>
+</section>
+
+<section class="end">
+  <h2>How it is built, and what it cannot say</h2>
+  <ul>
+    <li>Six SQL files with window functions, run in DuckDB, build every table. Seven tests check them on small hand-made tables.</li>
+    <li>The videos are a sample chosen because a panel of users watched them. Shares of supply describe the sample. The daily counts for each video cover all users.</li>
+    <li>Nothing here is an experiment. A gap between distribution and watch time is a reason to test, not an effect size.</li>
+    <li>One app, two months, 2020. The category names are the app's own, translated by me.</li>
+  </ul>
+  <p><a class="btn" href="https://github.com/tugsuz/short-video-supply-demand">Read the SQL on GitHub</a></p>
+  <p class="note">Data: KuaiRec (Gao et al., CIKM 2022), CC BY-SA 4.0.</p>
+</section>
+</main>
+
+<script>const D = {"groups":[{"name":"Local news","color":"#4B4FD9","videos":0.1023460136461351,"shows":0.2459509144845462,"video_tiles":10,"show_tiles":25},{"name":"Short drama","color":"#D99A0B","videos":0.0141134685484624,"shows":0.0597898818477794,"video_tiles":1,"show_tiles":6},{"name":"Fashion and looks","color":"#C2185B","videos":0.1735676231423497,"shows":0.0702099356000242,"video_tiles":17,"show_tiles":7},{"name":"Relationships","color":"#00A0A8","videos":0.0496308066174408,"shows":0.014746319425853,"video_tiles":5,"show_tiles":1},{"name":"Comedy","color":"#F0623E","videos":0.0342088045611739,"shows":0.0754147613983489,"video_tiles":4,"show_tiles":8},{"name":"All other categories","color":"#B4B9CE","videos":0.6261332834844365,"shows":0.5338881872434467,"video_tiles":63,"show_tiles":53}],"rows":[{"name":"Local news","videos":0.1023460136461351,"shows":0.2459509144845462,"watch":1.1381983314130666,"likes":28.96426123478214,"follows":1.2381574595912854},{"name":"Comedy","videos":0.0342088045611739,"shows":0.0754147613983489,"watch":1.038543648594403,"likes":24.335670096906536,"follows":3.3542210947897555},{"name":"Celebrities","videos":0.0440228058697074,"shows":0.0603768424043095,"watch":0.9665342008918454,"likes":28.610071801279098,"follows":3.395358494011625},{"name":"Food","videos":0.0443032059070941,"shows":0.0460881306741199,"watch":0.9361844422669848,"likes":19.185891926239453,"follows":3.1067484685514546},{"name":"Arts","videos":0.0288812038508271,"shows":0.0285476039642007,"watch":0.8882591814610741,"likes":26.600878941431464,"follows":3.429039512369502},{"name":"Parenting","videos":0.0339284045237872,"shows":0.0324837778316696,"watch":1.0361810262227302,"likes":30.05663872682025,"follows":2.500413778276005},{"name":"Daily life","videos":0.0387886718384895,"shows":0.0307201274895647,"watch":1.0284677251843046,"likes":25.560709044971272,"follows":2.7297588183861974},{"name":"Sports","videos":0.0296289372838583,"shows":0.0227815631582927,"watch":0.8897534550100895,"likes":34.93523374149413,"follows":2.958960286587446},{"name":"Dance","videos":0.0394429385923918,"shows":0.0301452748777644,"watch":0.9062006832067848,"likes":33.37345128756153,"follows":4.099463264004738},{"name":"Selfies","videos":0.0354238713898495,"shows":0.021822333485716,"watch":1.0552755319086269,"likes":36.42424412746568,"follows":3.819384286569806},{"name":"Other","videos":0.0848677446490326,"shows":0.0460515827960768,"watch":0.9231203591302536,"likes":31.752982402259388,"follows":3.297127723513556},{"name":"Looks","videos":0.0770165436022058,"shows":0.0334098320611063,"watch":0.6622028057973994,"likes":46.9556890180834,"follows":6.379312203630711},{"name":"Fashion","videos":0.0965510795401439,"shows":0.0368001035389179,"watch":0.6956523335861058,"likes":17.576456274654884,"follows":2.6922744705094765},{"name":"Relationships","videos":0.0496308066174408,"shows":0.014746319425853,"watch":1.1311411356267274,"likes":35.52761688138462,"follows":4.2444694915967744}],"cold":[0.1785244073569835,0.2515847303773827,0.1069359694291991,0.0703802806480856,0.0575037528964973,0.0538526111330742,0.0480503305940262,0.0411420574524367,0.0340857535835473,0.0312976205583716,0.0276207160512195,0.0262180001397974,0.0251808451328405,0.0243039451211426,0.0233189795253953],"follow":[{"early":2798.5,"likes":1.648870636550308,"watch":0.11020552799433027},{"early":13328.0,"likes":2.573278315310188,"watch":0.061000118217283364},{"early":57758.0,"likes":3.271898021774185,"watch":0.45427488804684807},{"early":377539.5,"likes":2.0786848290085858,"watch":0.9693875087648454},{"early":4201925.0,"likes":1.3076175371138588,"watch":1.2508627228501545}],"days":["2020-07-05","2020-07-06","2020-07-07","2020-07-08","2020-07-09","2020-07-10","2020-07-11","2020-07-12","2020-07-13","2020-07-14","2020-07-15","2020-07-16","2020-07-17","2020-07-18","2020-07-19","2020-07-20","2020-07-21","2020-07-22","2020-07-23","2020-07-24","2020-07-25","2020-07-26","2020-07-27","2020-07-28","2020-07-29","2020-07-30","2020-07-31","2020-08-01","2020-08-02","2020-08-03","2020-08-04","2020-08-05","2020-08-06","2020-08-07","2020-08-08","2020-08-09","2020-08-10","2020-08-11","2020-08-12","2020-08-13","2020-08-14","2020-08-15","2020-08-16","2020-08-17","2020-08-18","2020-08-19","2020-08-20","2020-08-21","2020-08-22","2020-08-23","2020-08-24","2020-08-25","2020-08-26","2020-08-27","2020-08-28","2020-08-29","2020-08-30","2020-08-31","2020-09-01","2020-09-02","2020-09-03","2020-09-04","2020-09-05"],"young":[1.414,1.8,2.053,2.449,2.294,2.339,2.532,2.474,1.871,1.546,1.618,1.717,1.667,1.758,2.22,2.242,2.062,2.047,1.62,1.898,2.56,1.523,1.522,1.793,1.785,2.196,2.602,2.224,2.302,2.189,2.161,2.756,2.412,2.518,2.44,2.084,1.991,1.85,1.402,1.562,1.412,1.506,1.216,1.657,1.683,1.323,1.27,0.972,0.963,1.016,1.034,0.938,1.296,1.732,1.542,2.244,1.348,1.529,1.18,1.066,0.815,0.68,0.444],"old":[0.181,0.182,0.213,0.266,0.253,0.29,0.412,0.527,0.552,0.697,0.789,0.834,0.796,0.852,0.923,0.783,0.872,0.913,0.834,1.076,1.182,1.254,1.116,1.201,1.333,1.365,1.316,1.277,1.309,1.243,1.196,1.145,1.306,1.269,1.261,1.346,1.253,1.239,1.038,1.154,1.419,1.395,1.401,1.26,1.324,1.25,1.133,1.138,1.121,1.165,1.286,0.972,1.145,0.995,0.911,0.822,0.839,0.852,0.756,0.812,0.898,0.823,0.857],"uploads":{"2020-07-05":224,"2020-07-06":273,"2020-07-07":276,"2020-07-08":223,"2020-07-09":245,"2020-07-10":201,"2020-07-11":217,"2020-07-12":153,"2020-07-13":94,"2020-07-14":96,"2020-07-15":105,"2020-07-16":91,"2020-07-17":90,"2020-07-18":100,"2020-07-19":99,"2020-07-20":96,"2020-07-21":94,"2020-07-22":93,"2020-07-23":86,"2020-07-24":98,"2020-07-25":89,"2020-07-26":102,"2020-07-27":126,"2020-07-28":129,"2020-07-29":114,"2020-07-30":163,"2020-07-31":265,"2020-08-01":311,"2020-08-02":275,"2020-08-03":288,"2020-08-04":266,"2020-08-05":234,"2020-08-06":259,"2020-08-07":288,"2020-08-08":237,"2020-08-09":259,"2020-08-10":170,"2020-08-11":80,"2020-08-12":64,"2020-08-13":60,"2020-08-14":53,"2020-08-15":49,"2020-08-16":50,"2020-08-17":49,"2020-08-18":53,"2020-08-19":52,"2020-08-20":51,"2020-08-21":39,"2020-08-22":43,"2020-08-23":48,"2020-08-24":35,"2020-08-25":42,"2020-08-26":149,"2020-08-27":218,"2020-08-28":220,"2020-08-29":201,"2020-08-30":189,"2020-08-31":225,"2020-09-01":207,"2020-09-02":219,"2020-09-03":226,"2020-09-04":254,"2020-09-05":143},"drop":["2020-08-12","2020-08-16"],"shares":{"top1":0.27893139137186546,"next9":0.5744725440428315,"next40":0.14542825578774687,"bottom50":0.0011678087975561802}};</script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -8,6 +8,10 @@ A short-video app decides every day which videos to show. This project uses publ
 4. What happens to a new video in its first days, and does later distribution follow early response?
 5. Watch time fell by a quarter in one week. Why?
 
+**Project page: <https://tugsuz.github.io/short-video-supply-demand/>**
+
+![Of every 100 videos uploaded and of every 100 shows on the feed, by category](figures/tiles.gif)
+
 The data is KuaiRec (Gao et al., 2022): 10,699 videos from 8,340 creators, with the app's own daily counts for each video over 63 days (2020-07-05 to 2020-09-05). The counts cover all users of the app, 32.3 billion shows and 172 million hours watched.
 
 Everything is built with SQL in DuckDB (`sql/`). The numbers below come from `results/`, written by `python run_all.py data`.
@@ -92,7 +96,7 @@ This is a comparison, not an experiment. Videos with more early likes may differ
 
 **A limit that matters here.** The file holds a sample of videos, and the number of new videos per day in it reflects how the sample was drawn as well as what creators uploaded. So this explains the fall in this file. On the app's own tables the same four steps would run on all videos, and step 4 would lead to the next question: why did uploads fall?
 
-![Watch hours per day for videos under and over seven days old, and new videos per day](figures/root_cause.png)
+![Watch hours per day for videos under and over seven days old, drawn day by day, with new videos per day below](figures/root_cause.gif)
 
 ## How it is built
 
@@ -106,6 +110,8 @@ This is a comparison, not an experiment. Videos with more early likes may differ
 | `sql/root_cause.sql` | The largest fall in watch hours, split by the metric tree and by video age |
 | `svsd/build.py` | Loads the files into DuckDB and runs the SQL in order |
 | `run_all.py` | Writes `results/` and `figures/` |
+| `moving_figures.py` | Draws the two moving figures from `results/` |
+| `docs/` | The project page; `docs/build_page.py` rebuilds it from `results/` |
 | `categories_en.csv` | English names for the app's Chinese category names (my translation) |
 | `tests/` | 7 tests on small hand-made tables with known answers |
 

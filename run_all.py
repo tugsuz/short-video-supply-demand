@@ -169,6 +169,11 @@ def main(data_dir):
     follow.to_csv(RESULTS / "cold_start_follow.csv", index=False)
     rc_age.to_csv(RESULTS / "root_cause_by_age.csv", index=False)
     df("SELECT * FROM uploads_per_day").to_csv(RESULTS / "uploads_per_day.csv", index=False)
+    df("""
+        SELECT day,
+               SUM(watch_seconds) FILTER (WHERE age_days <= 6) / 3600.0 AS under_7_days,
+               SUM(watch_seconds) FILTER (WHERE age_days > 6) / 3600.0  AS "7_days_or_more"
+        FROM video_days GROUP BY 1 ORDER BY 1""").to_csv(RESULTS / "watch_hours_by_age.csv", index=False)
     step = max(1, len(creators) // 400)
     creators.iloc[::step][["creator_share", "cumulative_show_share"]].to_csv(RESULTS / "creator_lorenz.csv", index=False)
 
